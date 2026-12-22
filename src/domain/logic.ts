@@ -1,0 +1,86 @@
+/**
+ * 割引・割合の純粋な計算（spec.md「計算の仕様」参照）。
+ * 金額の結果は円未満を切り捨てる。入力が不正（負数・未入力・ゼロ除算等）なら null。
+ */
+
+/** 浮動小数点誤差（例: 1100 / 1.1 = 999.999…）で1円ずれないよう微小量を足して切り捨てる。 */
+function floorYen(value: number): number {
+  return Math.floor(value + 1e-9);
+}
+
+function isValidAmount(value: number | null): value is number {
+  return value !== null && Number.isFinite(value) && value >= 0;
+}
+
+function isValidRate(value: number | null): value is number {
+  return value !== null && Number.isFinite(value) && value >= 0 && value <= 100;
+}
+
+export interface DiscountResult {
+  discountAmount: number;
+  afterDiscount: number;
+  taxAmount: number;
+  taxIncluded: number;
+}
+
+/** 元価格（税抜想定）を割引し、消費税を加えた税込価格まで計算する。 */
+export function calcDiscount(
+  price: number | null,
+  discountRate: number | null,
+  taxRate: number | null,
+): DiscountResult | null {
+  if (!isValidAmount(price) || !isValidRate(discountRate) || !isValidRate(taxRate)) return null;
+  const afterDiscount = floorYen(price * (1 - discountRate / 100));
+  const taxIncluded = floorYen(afterDiscount * (1 + taxRate / 100));
+  return {
+    discountAmount: price - afterDiscount,
+    afterDiscount,
+    taxAmount: taxIncluded - afterDiscount,
+    taxIncluded,
+  };
+}
+
+/** 税抜価格から税込価格を求める。 */
+export function taxIncludedPrice(price: number | null, taxRate: number | null): number | null {
+  if (!isValidAmount(price) || !isValidRate(taxRate)) return null;
+  return floorYen(price * (1 + taxRate / 100));
+}
+
+/** 税込価格から税抜価格を逆算する。 */
+export function taxExcludedPrice(price: number | null, taxRate: number | null): number | null {
+  if (!isValidAmount(price) || !isValidRate(taxRate)) return null;
+  return floorYen(price / (1 + taxRate / 100));
+}
+
+/** 割引後の価格と割引率から元価格を逆算する。割引率100%では逆算できない。 */
+export function originalPrice(
+  afterPrice: number | null,
+  discountRate: number | null,
+): number | null {
+  if (!isValidAmount(afterPrice) || !isValidRate(discountRate) || discountRate >= 100) return null;
+  return Math.round(afterPrice / (1 - discountRate / 100));
+}
+
+/** part は whole の何パーセントか（小数第2位まで）。 */
+export function percentOf(part: number | null, whole: number | null): number | null {
+  if (!isValidAmount(part) || !isValidAmount(whole) || whole === 0) return null;
+  return Math.round((part / whole) * 10000) / 100;
+}
+
+/** before から after への増減率（%）。負なら減少。小数第2位まで。 */
+export function changeRate(before: number | null, after: number | null): number | null {
+  if (!isValidAmount(before) || !isValidAmount(after) || before === 0) return null;
+  return Math.round(((after - before) / before) * 10000) / 100;
+}
+
+/** 金額を「1,234円」形式にする。null は「—」。 */
+export function formatYen(value: number | null): string {
+  if (value === null) return '—';
+  return `${value.toLocaleString('ja-JP')}円`;
+}
+
+/** 率を「12.5%」形式にする。null は「—」。 */
+export function formatPercent(value: number | null): string {
+  if (value === null) return '—';
+  return `${value}%`;
+}

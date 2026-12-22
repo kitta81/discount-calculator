@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest';
+import {
+  calcDiscount,
+  changeRate,
+  formatPercent,
+  formatYen,
+  originalPrice,
+  percentOf,
+  taxExcludedPrice,
+  taxIncludedPrice,
+} from './logic';
+
+describe('calcDiscount', () => {
+  it('割引額・割引後価格・税額・税込価格を計算する', () => {
+    expect(calcDiscount(1000, 20, 10)).toEqual({
+      discountAmount: 200,
+      afterDiscount: 800,
+      taxAmount: 80,
+      taxIncluded: 880,
+    });
+  });
+
+  it('円未満は切り捨てる', () => {
+    expect(calcDiscount(999, 10, 8)).toEqual({
+      discountAmount: 100,
+      afterDiscount: 899,
+      taxAmount: 71,
+      taxIncluded: 970,
+    });
+  });
+
+  it('割引率0%・税率0%でも計算できる', () => {
+    expect(calcDiscount(500, 0, 0)).toEqual({
+      discountAmount: 0,
+      afterDiscount: 500,
+      taxAmount: 0,
+      taxIncluded: 500,
+    });
+  });
+
+  it('割引率100%は割引後0円になる', () => {
+    expect(calcDiscount(500, 100, 10)?.afterDiscount).toBe(0);
+  });
+
+  it('未入力・負数・率が範囲外なら null', () => {
+    expect(calcDiscount(null, 20, 10)).toBeNull();
+    expect(calcDiscount(1000, null, 10)).toBeNull();
+    expect(calcDiscount(1000, 20, null)).toBeNull();
+    expect(calcDiscount(-1, 20, 10)).toBeNull();
+    expect(calcDiscount(1000, 101, 10)).toBeNull();
+    expect(calcDiscount(1000, 20, -1)).toBeNull();
+    expect(calcDiscount(Number.NaN, 20, 10)).toBeNull();
+  });
+});
+
+describe('taxIncludedPrice / taxExcludedPrice', () => {
+  it('税抜から税込、税込から税抜を計算する', () => {
+    expect(taxIncludedPrice(1000, 10)).toBe(1100);
+    expect(taxIncludedPrice(1000, 8)).toBe(1080);
+    expect(taxExcludedPrice(1100, 10)).toBe(1000);
+    expect(taxExcludedPrice(1080, 8)).toBe(1000);
+  });
+
+  it('不正な入力は null', () => {
+    expect(taxIncludedPrice(null, 10)).toBeNull();
+    expect(taxExcludedPrice(-100, 10)).toBeNull();
+    expect(taxIncludedPrice(100, 101)).toBeNull();
+  });
+});
+
+describe('originalPrice', () => {
+  it('割引後価格と割引率から元価格を逆算する', () => {
+    expect(originalPrice(800, 20)).toBe(1000);
+    expect(originalPrice(500, 0)).toBe(500);
+    expect(originalPrice(333, 10)).toBe(370);
+  });
+
+  it('割引率100%や不正な入力は null', () => {
+    expect(originalPrice(800, 100)).toBeNull();
+    expect(originalPrice(null, 20)).toBeNull();
+    expect(originalPrice(800, -5)).toBeNull();
+  });
+});
+
+describe('percentOf / changeRate', () => {
+  it('割合と増減率を計算する', () => {
+    expect(percentOf(30, 200)).toBe(15);
+    expect(percentOf(1, 3)).toBe(33.33);
+    expect(changeRate(100, 120)).toBe(20);
+    expect(changeRate(200, 150)).toBe(-25);
+    expect(changeRate(100, 100)).toBe(0);
+  });
+
+  it('ゼロ除算や不正な入力は null', () => {
+    expect(percentOf(30, 0)).toBeNull();
+    expect(changeRate(0, 100)).toBeNull();
+    expect(percentOf(null, 200)).toBeNull();
+    expect(changeRate(100, -1)).toBeNull();
+  });
+});
+
+describe('formatYen / formatPercent', () => {
+  it('表示形式に整える', () => {
+    expect(formatYen(1234)).toBe('1,234円');
+    expect(formatYen(0)).toBe('0円');
+    expect(formatYen(null)).toBe('—');
+    expect(formatPercent(15)).toBe('15%');
+    expect(formatPercent(-25)).toBe('-25%');
+    expect(formatPercent(null)).toBe('—');
+  });
+});
