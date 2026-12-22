@@ -1,0 +1,90 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import App from './App';
+import { INPUTS_KEY } from './domain/storage';
+
+describe('App', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('初期値で割引・税込・逆算・割合を即計算して表示する', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '割引・割合計算ツール' })).toBeInTheDocument();
+    const discount = screen.getByLabelText('割引計算の結果');
+    expect(discount).toHaveTextContent('200円');
+    expect(discount).toHaveTextContent('800円');
+    expect(discount).toHaveTextContent('880円');
+    expect(discount).toHaveTextContent('1,100円');
+    expect(screen.getByLabelText('逆算の結果')).toHaveTextContent('1,000円');
+    const ratio = screen.getByLabelText('割合計算の結果');
+    expect(ratio).toHaveTextContent('15%');
+    expect(ratio).toHaveTextContent('+20%');
+  });
+
+  it('入力を変えると結果が更新され、入力が保存される', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '2000');
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('1,760円');
+    const saved = JSON.parse(localStorage.getItem(INPUTS_KEY) ?? '{}') as {
+      inputs: { price: number };
+    };
+    expect(saved.inputs.price).toBe(2000);
+  });
+
+  it('入力を空にすると結果は — になる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.clear(screen.getByLabelText('割引後の価格'));
+    expect(screen.getByLabelText('逆算の結果')).toHaveTextContent('—');
+  });
+
+  it('税率ボタンで消費税率を切り替えられる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '税率8%（軽減）' }));
+    expect(screen.getByLabelText('消費税率')).toHaveValue('8');
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('864円');
+    await user.click(screen.getByRole('button', { name: '税率10%' }));
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('880円');
+  });
+
+  it('保存済みの入力を復元する', () => {
+    localStorage.setItem(
+      INPUTS_KEY,
+      JSON.stringify({
+        version: 1,
+        inputs: {
+          price: 500,
+          discountRate: 10,
+          taxRate: 10,
+          afterPrice: 450,
+          reverseRate: 10,
+          part: 1,
+          whole: 4,
+          before: 200,
+          after: 100,
+        },
+      }),
+    );
+    render(<App />);
+    expect(screen.getByLabelText('元価格')).toHaveValue('500');
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('495円');
+    expect(screen.getByLabelText('割合計算の結果')).toHaveTextContent('25%');
+    expect(screen.getByLabelText('割合計算の結果')).toHaveTextContent('-50%');
+  });
+
+  it('初期値に戻すボタンで入力が初期値に戻る', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '3000');
+    await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
+    expect(screen.getByLabelText('元価格')).toHaveValue('1000');
+  });
+});
