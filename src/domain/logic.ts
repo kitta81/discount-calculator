@@ -84,3 +84,8 @@ export function formatPercent(value: number | null): string {
   if (value === null) return '—';
   return `${value}%`;
 }
+
+/** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
+export function formatResultText(rows: { label: string; value: string }[]): string {
+  return rows.map((row) => `${row.label}: ${row.value}`).join('\n');
+}
