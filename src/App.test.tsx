@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { INPUTS_KEY } from './domain/storage';
 
@@ -86,5 +86,29 @@ describe('App', () => {
     await user.type(price, '3000');
     await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
     expect(screen.getByLabelText('元価格')).toHaveValue('1000');
+  });
+
+  it('結果をコピーすると全行がクリップボードへ入り成功表示になる', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '割引計算の結果をコピー' }));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('税込価格: 880円'));
+    expect(writeText.mock.calls[0][0]).toContain('割引額: 200円');
+    expect(await screen.findByRole('button', { name: '割引計算の結果をコピー' })).toHaveTextContent(
+      'コピーしました',
+    );
+  });
+
+  it('クリップボードが使えない場合は失敗表示になる', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '逆算の結果をコピー' }));
+    expect(await screen.findByRole('button', { name: '逆算の結果をコピー' })).toHaveTextContent(
+      'コピーできませんでした',
+    );
   });
 });
