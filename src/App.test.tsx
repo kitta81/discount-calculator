@@ -93,10 +93,16 @@ describe('App', () => {
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '割引計算の結果をコピー' }));
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: 割引計算' }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('税込価格: 880円'));
     expect(writeText.mock.calls[0][0]).toContain('割引額: 200円');
     expect(await screen.findByText('コピーしました')).toBeInTheDocument();
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '2000');
+    expect(screen.getByRole('button', { name: 'コピーボタン: 割引計算' })).toHaveTextContent(
+      '結果をコピー',
+    );
   });
 
   it('クリップボードが使えない場合は失敗表示になる', async () => {
@@ -104,7 +110,15 @@ describe('App', () => {
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '逆算の結果をコピー' }));
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: 逆算' }));
+    expect(await screen.findByText('コピーできませんでした')).toBeInTheDocument();
+  });
+
+  it('clipboard自体がない環境では失敗表示になる', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'コピーボタン: 割合計算' }));
     expect(await screen.findByText('コピーできませんでした')).toBeInTheDocument();
   });
 });

@@ -16,10 +16,20 @@ interface ResultCardProps {
 /** 計算結果の表示。行ごとにラベルと値を並べ、全行をコピーできる。 */
 export function ResultCard({ label, rows }: ResultCardProps) {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const [prevRowsText, setPrevRowsText] = useState(() => formatResultText(rows));
+  const rowsText = formatResultText(rows);
+  if (rowsText !== prevRowsText) {
+    setPrevRowsText(rowsText);
+    setCopyState('idle');
+  }
 
   async function copyResult() {
+    if (!navigator.clipboard) {
+      setCopyState('failed');
+      return;
+    }
     try {
-      await navigator.clipboard.writeText(formatResultText(rows));
+      await navigator.clipboard.writeText(rowsText);
       setCopyState('done');
     } catch {
       setCopyState('failed');
@@ -47,7 +57,7 @@ export function ResultCard({ label, rows }: ResultCardProps) {
           <Button
             variant="default"
             size="sm"
-            aria-label={`${label}をコピー`}
+            aria-label={`コピーボタン: ${label.replace('の結果', '')}`}
             onClick={() => void copyResult()}
           >
             {copyState === 'done'
