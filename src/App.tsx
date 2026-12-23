@@ -85,6 +85,18 @@ export default function App() {
                 />
               </Group>
               <Group>
+                {[10, 20, 30, 50].map((rate) => (
+                  <Button
+                    key={rate}
+                    variant="default"
+                    aria-label={`プリセット${rate}%`}
+                    onClick={() => update('discountRate')(rate)}
+                  >
+                    {rate}%
+                  </Button>
+                ))}
+              </Group>
+              <Group>
                 <Button variant="default" onClick={() => update('taxRate')(10)}>
                   税率10%
                 </Button>
@@ -142,6 +154,18 @@ export default function App() {
                   value={inputs.reverseRate ?? ''}
                   onChange={update('reverseRate')}
                 />
+              </Group>
+              <Group>
+                {[10, 20, 30, 50].map((rate) => (
+                  <Button
+                    key={rate}
+                    variant="default"
+                    aria-label={`逆算プリセット${rate}%`}
+                    onClick={() => update('reverseRate')(rate)}
+                  >
+                    {rate}%
+                  </Button>
+                ))}
               </Group>
               <ResultCard
                 label="逆算の結果"
