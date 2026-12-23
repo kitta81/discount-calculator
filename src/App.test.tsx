@@ -125,21 +125,21 @@ describe('App', () => {
   it('割引率プリセットで割引率を設定できる', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'プリセット30%' }));
+    await user.click(screen.getByRole('button', { name: '30%引き' }));
     expect(screen.getByLabelText('割引率')).toHaveValue('30');
     expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('770円');
-    await user.click(screen.getByRole('button', { name: 'プリセット50%' }));
+    await user.click(screen.getByRole('button', { name: '50%引き' }));
     expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('550円');
-    await user.click(screen.getByRole('button', { name: 'プリセット10%' }));
+    await user.click(screen.getByRole('button', { name: '10%引き' }));
     expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('990円');
-    await user.click(screen.getByRole('button', { name: 'プリセット20%' }));
+    await user.click(screen.getByRole('button', { name: '20%引き' }));
     expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('880円');
   });
 
   it('逆算の割引率プリセットで逆算の割引率を設定できる', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: '逆算プリセット50%' }));
+    await user.click(screen.getByRole('button', { name: '逆算50%引き' }));
     expect(screen.getByLabelText('逆算の割引率')).toHaveValue('50');
     expect(screen.getByLabelText('逆算の結果')).toHaveTextContent('1,600円');
   });

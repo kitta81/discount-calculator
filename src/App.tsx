@@ -89,7 +89,7 @@ export default function App() {
                   <Button
                     key={rate}
                     variant="default"
-                    aria-label={`プリセット${rate}%`}
+                    aria-label={`${rate}%引き`}
                     onClick={() => update('discountRate')(rate)}
                   >
                     {rate}%
@@ -160,7 +160,7 @@ export default function App() {
                   <Button
                     key={rate}
                     variant="default"
-                    aria-label={`逆算プリセット${rate}%`}
+                    aria-label={`逆算${rate}%引き`}
                     onClick={() => update('reverseRate')(rate)}
                   >
                     {rate}%
