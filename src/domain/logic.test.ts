@@ -3,6 +3,7 @@ import {
   calcDiscount,
   changeRate,
   formatPercent,
+  formatResultText,
   formatYen,
   originalPrice,
   percentOf,
@@ -107,5 +108,17 @@ describe('formatYen / formatPercent', () => {
     expect(formatPercent(15)).toBe('15%');
     expect(formatPercent(-25)).toBe('-25%');
     expect(formatPercent(null)).toBe('—');
+  });
+});
+
+describe('formatResultText', () => {
+  it('結果行を「ラベル: 値」の複数行テキストにする', () => {
+    expect(
+      formatResultText([
+        { label: '割引額', value: '200円' },
+        { label: '税込価格', value: '880円' },
+      ]),
+    ).toBe('割引額: 200円\n税込価格: 880円');
+    expect(formatResultText([])).toBe('');
   });
 });

@@ -15,7 +15,7 @@
 - `src/domain/types.ts`: 型定義（計算入力 `CalcInputs` と初期値）
 - `src/domain/logic.ts`: 純粋関数（割引計算 `calcDiscount`、税込・税抜変換、元価格逆算 `originalPrice`、割合 `percentOf`、増減率 `changeRate`、表示整形）
 - `src/domain/storage.ts`: localStorage への入力の保存・読み込み
-- `src/components/ResultCard.tsx`: 計算結果の表示部品（ラベルと値の行）
+- `src/components/ResultCard.tsx`: 計算結果の表示部品（ラベルと値の行、全行コピーボタン）。コピー用テキスト整形は `src/domain/logic.ts` の `formatResultText`
 - テストは対象モジュールの隣に同居させる
 
 ## 3. 保存
