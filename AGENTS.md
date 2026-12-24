@@ -31,7 +31,7 @@
 
 - 割引・割合計算ツール。割引後の価格・割引額・税込価格、元価格の逆算、割合・増減率を入力のたびに即計算する。公開先は GitHub Pages（https://kitta81.github.io/discount-calculator/）
 - UIライブラリは Mantine。独自CSSは持たない方針
-- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは入力値のみで、ブラウザの localStorage に保存し、スキーマバージョンで管理する（現行 `SCHEMA_VERSION = 1`）。計算結果は保存しない
+- バックエンド・ログイン・クラウド同期・エラー監視はない。保存するのは入力値と計算履歴（最大10件）で、ブラウザの localStorage に別キーで保存し、スキーマバージョンで管理する（入力は現行 `SCHEMA_VERSION = 1`、履歴は `HISTORY_SCHEMA_VERSION = 1`）
 - PWA 対応（vite-plugin-pwa、自動更新）
 - バージョン管理と CHANGELOG 生成は release-please（既定の `GITHUB_TOKEN` 方式、PEM・シークレットなし）、デプロイは GitHub Actions から gh-pages ブランチへ自動
 

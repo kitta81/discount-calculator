@@ -22,3 +22,14 @@ export const DEFAULT_INPUTS: CalcInputs = {
   before: 100,
   after: 120,
 };
+
+/** 計算履歴の1件。summary は追加時点の計算要約。 */
+export interface HistoryEntry {
+  id: string;
+  /** 追加日時（ISO文字列） */
+  createdAt: string;
+  summary: string;
+}
+
+/** 履歴の最大保持件数 */
+export const MAX_HISTORY = 10;

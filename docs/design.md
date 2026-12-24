@@ -12,16 +12,18 @@
 ## 2. ファイル配置
 
 - `src/main.tsx` / `src/App.tsx`: エントリポイントと画面全体
-- `src/domain/types.ts`: 型定義（計算入力 `CalcInputs` と初期値）
-- `src/domain/logic.ts`: 純粋関数（割引計算 `calcDiscount`、税込・税抜変換、元価格逆算 `originalPrice`、割合 `percentOf`、増減率 `changeRate`、表示整形）
-- `src/domain/storage.ts`: localStorage への入力の保存・読み込み
+- `src/domain/types.ts`: 型定義（計算入力 `CalcInputs` と初期値、履歴 `HistoryEntry` と最大件数）
+- `src/domain/logic.ts`: 純粋関数（割引計算 `calcDiscount`、税込・税抜変換、元価格逆算 `originalPrice`、割合 `percentOf`、増減率 `changeRate`、表示整形、履歴要約 `buildHistorySummary`）
+- `src/domain/storage.ts`: localStorage への入力と計算履歴の保存・読み込み
 - `src/components/ResultCard.tsx`: 計算結果の表示部品（ラベルと値の行、全行コピーボタン）。コピー用テキスト整形は `src/domain/logic.ts` の `formatResultText`
+- `src/components/HistoryCard.tsx`: 計算履歴の表示部品（一覧・追加・クリア）
 - テストは対象モジュールの隣に同居させる
 
 ## 3. 保存
 
-- キーは `discount-calculator-inputs`、形式は `{ version: 1, inputs }`（`SCHEMA_VERSION = 1`）
-- 読み込み時は壊れたデータ・未知バージョンを初期値として扱う（spec.md「保存仕様」）
+- 入力のキーは `discount-calculator-inputs`、形式は `{ version: 1, inputs }`（`SCHEMA_VERSION = 1`）
+- 履歴のキーは `discount-calculator-history`、形式は `{ version: 1, entries }`（`HISTORY_SCHEMA_VERSION = 1`、新しい順・最大10件）
+- 読み込み時は壊れたデータ・未知バージョンを初期値（履歴は空）として扱う（spec.md「保存仕様」）
 - 保存に失敗しても計算自体は続けられるよう、例外は握りつぶす
 
 ## 4. テンプレートとしての利用

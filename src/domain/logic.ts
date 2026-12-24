@@ -1,3 +1,5 @@
+import type { CalcInputs } from './types';
+
 /**
  * 割引・割合の純粋な計算（spec.md「計算の仕様」参照）。
  * 金額の結果は円未満を切り捨てる。入力が不正（負数・未入力・ゼロ除算等）なら null。
@@ -88,4 +90,35 @@ export function formatPercent(value: number | null): string {
 /** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
 export function formatResultText(rows: { label: string; value: string }[]): string {
   return rows.map((row) => `${row.label}: ${row.value}`).join('\n');
+}
+
+/**
+ * 現在の入力から履歴用の要約文を作る。
+ * 計算できるカードだけを含め、1つも計算できなければ null。
+ */
+export function buildHistorySummary(inputs: CalcInputs): string | null {
+  const parts: string[] = [];
+  const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate);
+  if (discount) {
+    parts.push(
+      `元価格${formatYen(inputs.price)}・${formatPercent(inputs.discountRate)}引き・税${formatPercent(inputs.taxRate)} → 税込${formatYen(discount.taxIncluded)}`,
+    );
+  }
+  const original = originalPrice(inputs.afterPrice, inputs.reverseRate);
+  if (original !== null) {
+    parts.push(
+      `割引後${formatYen(inputs.afterPrice)}・${formatPercent(inputs.reverseRate)}引き → 元価格${formatYen(original)}`,
+    );
+  }
+  const percent = percentOf(inputs.part, inputs.whole);
+  if (percent !== null) {
+    parts.push(`${inputs.part}は${inputs.whole}の${formatPercent(percent)}`);
+  }
+  const change = changeRate(inputs.before, inputs.after);
+  if (change !== null) {
+    parts.push(
+      `${inputs.before}→${inputs.after}は${change > 0 ? '+' : ''}${formatPercent(change)}`,
+    );
+  }
+  return parts.length > 0 ? parts.join(' / ') : null;
 }
