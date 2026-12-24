@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.3.0...discount-calculator-v0.4.0) (2026-12-24)
+
+
+### 新機能
+
+* 計算履歴を表示する ([#12](https://github.com/kitta81/discount-calculator/issues/12)) ([487a3bb](https://github.com/kitta81/discount-calculator/commit/487a3bbc9a29d8fc5f2eada7fae4a7fd2458519f))
+
 ## [0.3.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.2.0...discount-calculator-v0.3.0) (2026-12-23)
 
 
