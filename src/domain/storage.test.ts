@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { INPUTS_KEY, SCHEMA_VERSION, loadInputs, saveInputs } from './storage';
-import { DEFAULT_INPUTS } from './types';
+import {
+  HISTORY_KEY,
+  HISTORY_SCHEMA_VERSION,
+  INPUTS_KEY,
+  SCHEMA_VERSION,
+  loadHistory,
+  loadInputs,
+  saveHistory,
+  saveInputs,
+} from './storage';
+import { DEFAULT_INPUTS, MAX_HISTORY, type HistoryEntry } from './types';
 
 describe('storage', () => {
   beforeEach(() => {
@@ -46,5 +55,53 @@ describe('storage', () => {
   it('inputs がオブジェクトでない保存データは初期値として扱う', () => {
     localStorage.setItem(INPUTS_KEY, JSON.stringify({ version: SCHEMA_VERSION, inputs: 'x' }));
     expect(loadInputs()).toEqual(DEFAULT_INPUTS);
+  });
+});
+
+describe('計算履歴の保存', () => {
+  const entry = (n: number): HistoryEntry => ({
+    id: String(n),
+    createdAt: '2026-12-25T00:00:00.000Z',
+    summary: `計算${n}`,
+  });
+
+  it('未保存なら空を返す', () => {
+    expect(loadHistory()).toEqual([]);
+  });
+
+  it('保存した履歴を読み戻せる', () => {
+    saveHistory([entry(2), entry(1)]);
+    expect(loadHistory()).toEqual([entry(2), entry(1)]);
+    expect(JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '{}').version).toBe(
+      HISTORY_SCHEMA_VERSION,
+    );
+  });
+
+  it('最大件数を超えた分は切り捨てる', () => {
+    saveHistory(Array.from({ length: MAX_HISTORY + 3 }, (_, i) => entry(i)));
+    expect(loadHistory()).toHaveLength(MAX_HISTORY);
+  });
+
+  it('壊れたJSON・未知のバージョン・不正な項目は空または除外として扱う', () => {
+    localStorage.setItem(HISTORY_KEY, '{broken');
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({ version: HISTORY_SCHEMA_VERSION + 1, entries: [entry(1)] }),
+    );
+    expect(loadHistory()).toEqual([]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: HISTORY_SCHEMA_VERSION,
+        entries: [entry(1), { id: 1 }, 'x', null],
+      }),
+    );
+    expect(loadHistory()).toEqual([entry(1)]);
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({ version: HISTORY_SCHEMA_VERSION, entries: 'x' }),
+    );
+    expect(loadHistory()).toEqual([]);
   });
 });

@@ -10,8 +10,10 @@ import {
   Title,
 } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { HistoryCard } from './components/HistoryCard';
 import { ResultCard } from './components/ResultCard';
 import {
+  buildHistorySummary,
   calcDiscount,
   changeRate,
   formatPercent,
@@ -21,8 +23,8 @@ import {
   taxExcludedPrice,
   taxIncludedPrice,
 } from './domain/logic';
-import { loadInputs, saveInputs } from './domain/storage';
-import { DEFAULT_INPUTS, type CalcInputs } from './domain/types';
+import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
+import { DEFAULT_INPUTS, MAX_HISTORY, type CalcInputs, type HistoryEntry } from './domain/types';
 
 function toNumber(value: number | string): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -30,10 +32,15 @@ function toNumber(value: number | string): number | null {
 
 export default function App() {
   const [inputs, setInputs] = useState<CalcInputs>(() => loadInputs());
+  const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
 
   useEffect(() => {
     saveInputs(inputs);
   }, [inputs]);
+
+  useEffect(() => {
+    saveHistory(history);
+  }, [history]);
 
   function update(key: keyof CalcInputs) {
     return (value: number | string) => setInputs((prev) => ({ ...prev, [key]: toNumber(value) }));
@@ -41,6 +48,18 @@ export default function App() {
 
   const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate);
   const change = changeRate(inputs.before, inputs.after);
+  const historySummary = buildHistorySummary(inputs);
+
+  function addHistory() {
+    if (historySummary === null) return;
+    const now = new Date();
+    setHistory((prev) =>
+      [
+        { id: `${now.getTime()}-${prev.length}`, createdAt: now.toISOString(), summary: historySummary },
+        ...prev,
+      ].slice(0, MAX_HISTORY),
+    );
+  }
 
   return (
     <MantineProvider defaultColorScheme="auto">
@@ -235,6 +254,13 @@ export default function App() {
               />
             </Stack>
           </Card>
+
+          <HistoryCard
+            entries={history}
+            canAdd={historySummary !== null}
+            onAdd={addHistory}
+            onClear={() => setHistory([])}
+          />
 
           <Button variant="default" onClick={() => setInputs({ ...DEFAULT_INPUTS })}>
             初期値に戻す

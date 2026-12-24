@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildHistorySummary,
   calcDiscount,
   changeRate,
   formatPercent,
@@ -10,6 +11,7 @@ import {
   taxExcludedPrice,
   taxIncludedPrice,
 } from './logic';
+import { DEFAULT_INPUTS } from './types';
 
 describe('calcDiscount', () => {
   it('割引額・割引後価格・税額・税込価格を計算する', () => {
@@ -120,5 +122,32 @@ describe('formatResultText', () => {
       ]),
     ).toBe('割引額: 200円\n税込価格: 880円');
     expect(formatResultText([])).toBe('');
+  });
+});
+
+describe('buildHistorySummary', () => {
+  it('3カード分の要約を作る', () => {
+    expect(buildHistorySummary(DEFAULT_INPUTS)).toBe(
+      '元価格1,000円・20%引き・税10% → 税込880円 / 割引後800円・20%引き → 元価格1,000円 / 30は200の15% / 100→120は+20%',
+    );
+  });
+
+  it('計算できない項目は除き、全て計算できなければ null', () => {
+    expect(buildHistorySummary({ ...DEFAULT_INPUTS, price: null, part: null, before: null })).toBe(
+      '割引後800円・20%引き → 元価格1,000円',
+    );
+    expect(
+      buildHistorySummary({
+        price: null,
+        discountRate: null,
+        taxRate: null,
+        afterPrice: null,
+        reverseRate: null,
+        part: null,
+        whole: null,
+        before: null,
+        after: null,
+      }),
+    ).toBeNull();
   });
 });

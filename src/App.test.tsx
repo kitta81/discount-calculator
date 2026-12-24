@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
-import { INPUTS_KEY } from './domain/storage';
+import { HISTORY_KEY, INPUTS_KEY } from './domain/storage';
 
 describe('App', () => {
   beforeEach(() => {
@@ -142,5 +142,40 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: '逆算50%引き' }));
     expect(screen.getByLabelText('逆算の割引率')).toHaveValue('50');
     expect(screen.getByLabelText('逆算の結果')).toHaveTextContent('1,600円');
+  });
+});
+
+describe('計算履歴', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('現在の計算を履歴に追加でき、保存され、クリアできる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByText('履歴はまだありません。')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
+    const list = screen.getByLabelText('計算履歴の一覧');
+    expect(list).toHaveTextContent('元価格1,000円・20%引き・税10% → 税込880円');
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '{}') as {
+      entries: { summary: string }[];
+    };
+    expect(saved.entries).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: '履歴をクリア' }));
+    expect(screen.getByText('履歴はまだありません。')).toBeInTheDocument();
+  });
+
+  it('保存済みの履歴を復元する', () => {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        entries: [
+          { id: '1', createdAt: '2026-12-25T00:00:00.000Z', summary: '保存済みの計算' },
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByLabelText('計算履歴の一覧')).toHaveTextContent('保存済みの計算');
   });
 });
