@@ -94,7 +94,7 @@ describe('計算履歴の保存', () => {
       HISTORY_KEY,
       JSON.stringify({
         version: HISTORY_SCHEMA_VERSION,
-        entries: [entry(1), { id: 1 }, 'x', null],
+        entries: [entry(1), { id: 1 }, 'x', null, { ...entry(2), createdAt: 'invalid-date' }],
       }),
     );
     expect(loadHistory()).toEqual([entry(1)]);

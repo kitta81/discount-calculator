@@ -54,6 +54,7 @@ function normalizeHistory(value: unknown): HistoryEntry[] {
         entry !== null &&
         typeof (entry as HistoryEntry).id === 'string' &&
         typeof (entry as HistoryEntry).createdAt === 'string' &&
+        !Number.isNaN(Date.parse((entry as HistoryEntry).createdAt)) &&
         typeof (entry as HistoryEntry).summary === 'string',
     )
     .slice(0, MAX_HISTORY);

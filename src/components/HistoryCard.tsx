@@ -30,9 +30,9 @@ export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProp
             履歴はまだありません。
           </Text>
         ) : (
-          <Stack gap="xs" aria-label="計算履歴の一覧">
+          <Stack gap="xs" role="list" aria-label="計算履歴の一覧">
             {entries.map((entry) => (
-              <Group key={entry.id} justify="space-between" align="flex-start">
+              <Group key={entry.id} role="listitem" justify="space-between" align="flex-start">
                 <Text size="sm">{entry.summary}</Text>
                 <Text c="dimmed" size="xs">
                   {new Date(entry.createdAt).toLocaleString('ja-JP')}
