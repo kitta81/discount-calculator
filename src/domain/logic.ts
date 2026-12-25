@@ -122,3 +122,38 @@ export function buildHistorySummary(inputs: CalcInputs): string | null {
   }
   return parts.length > 0 ? parts.join(' / ') : null;
 }
+
+/** 割引計算の式（現在の入力値を当てはめたもの）。計算できなければ null。 */
+export function discountFormula(
+  price: number | null,
+  discountRate: number | null,
+  taxRate: number | null,
+): string | null {
+  const result = calcDiscount(price, discountRate, taxRate);
+  if (!result) return null;
+  return `${formatYen(price)} × (1 − ${formatPercent(discountRate)}) = ${formatYen(result.afterDiscount)}（税抜）、${formatYen(result.afterDiscount)} × (1 + ${formatPercent(taxRate)}) = ${formatYen(result.taxIncluded)}（税込）`;
+}
+
+/** 元価格の逆算の式。計算できなければ null。 */
+export function originalPriceFormula(
+  afterPrice: number | null,
+  discountRate: number | null,
+): string | null {
+  const result = originalPrice(afterPrice, discountRate);
+  if (result === null) return null;
+  return `${formatYen(afterPrice)} ÷ (1 − ${formatPercent(discountRate)}) = ${formatYen(result)}`;
+}
+
+/** 割合の式。計算できなければ null。 */
+export function percentFormula(part: number | null, whole: number | null): string | null {
+  const result = percentOf(part, whole);
+  if (result === null) return null;
+  return `${part} ÷ ${whole} × 100 = ${formatPercent(result)}`;
+}
+
+/** 増減率の式。計算できなければ null。 */
+export function changeRateFormula(before: number | null, after: number | null): string | null {
+  const result = changeRate(before, after);
+  if (result === null) return null;
+  return `(${after} − ${before}) ÷ ${before} × 100 = ${result > 0 ? '+' : ''}${formatPercent(result)}`;
+}
