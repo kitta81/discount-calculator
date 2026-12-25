@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildHistorySummary,
+  changeRateFormula,
+  discountFormula,
+  originalPriceFormula,
+  percentFormula,
   calcDiscount,
   changeRate,
   formatPercent,
@@ -149,5 +153,35 @@ describe('buildHistorySummary', () => {
         after: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe('計算式の生成', () => {
+  it('割引計算の式に現在の入力値を当てはめる', () => {
+    expect(discountFormula(1000, 20, 10)).toBe(
+      '1,000円 × (1 − 20%) = 800円（税抜）、800円 × (1 + 10%) = 880円（税込）',
+    );
+    expect(discountFormula(null, 20, 10)).toBeNull();
+    expect(discountFormula(1000, 101, 10)).toBeNull();
+  });
+
+  it('元価格の逆算の式を生成する', () => {
+    expect(originalPriceFormula(800, 20)).toBe('800円 ÷ (1 − 20%) = 1,000円');
+    expect(originalPriceFormula(800, 100)).toBeNull();
+    expect(originalPriceFormula(null, 20)).toBeNull();
+  });
+
+  it('割合の式を生成する', () => {
+    expect(percentFormula(30, 200)).toBe('30 ÷ 200 × 100 = 15%');
+    expect(percentFormula(30, 0)).toBeNull();
+    expect(percentFormula(null, 200)).toBeNull();
+  });
+
+  it('増減率の式を生成し、減少は符号付きで示す', () => {
+    expect(changeRateFormula(100, 120)).toBe('(120 − 100) ÷ 100 × 100 = +20%');
+    expect(changeRateFormula(200, 150)).toBe('(150 − 200) ÷ 200 × 100 = -25%');
+    expect(changeRateFormula(100, 100)).toBe('(100 − 100) ÷ 100 × 100 = 0%');
+    expect(changeRateFormula(0, 100)).toBeNull();
+    expect(changeRateFormula(100, null)).toBeNull();
   });
 });

@@ -179,3 +179,36 @@ describe('計算履歴', () => {
     expect(screen.getByLabelText('計算履歴の一覧')).toHaveTextContent('保存済みの計算');
   });
 });
+
+describe('計算式の表示', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('各カードに現在の入力値を当てはめた計算式を表示する', () => {
+    render(<App />);
+    expect(screen.getByLabelText('割引計算の計算式')).toHaveTextContent(
+      '1,000円 × (1 − 20%) = 800円（税抜）、800円 × (1 + 10%) = 880円（税込）',
+    );
+    expect(screen.getByLabelText('逆算の計算式')).toHaveTextContent(
+      '800円 ÷ (1 − 20%) = 1,000円',
+    );
+    expect(screen.getByLabelText('割合計算の計算式')).toHaveTextContent('30 ÷ 200 × 100 = 15%');
+    expect(screen.getByLabelText('増減率の計算式')).toHaveTextContent(
+      '(120 − 100) ÷ 100 × 100 = +20%',
+    );
+  });
+
+  it('入力を変えると計算式も更新され、計算できない入力では式を表示しない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '2000');
+    expect(screen.getByLabelText('割引計算の計算式')).toHaveTextContent(
+      '2,000円 × (1 − 20%) = 1,600円（税抜）',
+    );
+    await user.clear(price);
+    expect(screen.queryByLabelText('割引計算の計算式')).not.toBeInTheDocument();
+  });
+});
