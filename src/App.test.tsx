@@ -170,9 +170,7 @@ describe('計算履歴', () => {
       HISTORY_KEY,
       JSON.stringify({
         version: 1,
-        entries: [
-          { id: '1', createdAt: '2026-12-25T00:00:00.000Z', summary: '保存済みの計算' },
-        ],
+        entries: [{ id: '1', createdAt: '2026-12-25T00:00:00.000Z', summary: '保存済みの計算' }],
       }),
     );
     render(<App />);
@@ -190,9 +188,7 @@ describe('計算式の表示', () => {
     expect(screen.getByLabelText('割引計算の計算式')).toHaveTextContent(
       '1,000円 × (1 − 20%) = 800円（税抜）、800円 × (1 + 10%) = 880円（税込）',
     );
-    expect(screen.getByLabelText('逆算の計算式')).toHaveTextContent(
-      '800円 ÷ (1 − 20%) = 1,000円',
-    );
+    expect(screen.getByLabelText('逆算の計算式')).toHaveTextContent('800円 ÷ (1 − 20%) = 1,000円');
     expect(screen.getByLabelText('割合計算の計算式')).toHaveTextContent('30 ÷ 200 × 100 = 15%');
     expect(screen.getByLabelText('増減率の計算式')).toHaveTextContent(
       '(120 − 100) ÷ 100 × 100 = +20%',

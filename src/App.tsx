@@ -16,9 +16,13 @@ import {
   buildHistorySummary,
   calcDiscount,
   changeRate,
+  changeRateFormula,
+  discountFormula,
   formatPercent,
   formatYen,
   originalPrice,
+  originalPriceFormula,
+  percentFormula,
   percentOf,
   taxExcludedPrice,
   taxIncludedPrice,
@@ -28,6 +32,16 @@ import { DEFAULT_INPUTS, MAX_HISTORY, type CalcInputs, type HistoryEntry } from 
 
 function toNumber(value: number | string): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/** 計算式の表示。式がなければ何も出さない。 */
+function FormulaText({ label, formula }: { label: string; formula: string | null }) {
+  if (formula === null) return null;
+  return (
+    <Text c="dimmed" size="sm" aria-label={label}>
+      計算式: {formula}
+    </Text>
+  );
 }
 
 export default function App() {
@@ -55,7 +69,11 @@ export default function App() {
     const now = new Date();
     setHistory((prev) =>
       [
-        { id: `${now.getTime()}-${prev.length}`, createdAt: now.toISOString(), summary: historySummary },
+        {
+          id: `${now.getTime()}-${prev.length}`,
+          createdAt: now.toISOString(),
+          summary: historySummary,
+        },
         ...prev,
       ].slice(0, MAX_HISTORY),
     );
@@ -149,6 +167,10 @@ export default function App() {
                   },
                 ]}
               />
+              <FormulaText
+                label="割引計算の計算式"
+                formula={discountFormula(inputs.price, inputs.discountRate, inputs.taxRate)}
+              />
             </Stack>
           </Card>
 
@@ -195,6 +217,10 @@ export default function App() {
                     emphasized: true,
                   },
                 ]}
+              />
+              <FormulaText
+                label="逆算の計算式"
+                formula={originalPriceFormula(inputs.afterPrice, inputs.reverseRate)}
               />
             </Stack>
           </Card>
@@ -251,6 +277,14 @@ export default function App() {
                     emphasized: true,
                   },
                 ]}
+              />
+              <FormulaText
+                label="割合計算の計算式"
+                formula={percentFormula(inputs.part, inputs.whole)}
+              />
+              <FormulaText
+                label="増減率の計算式"
+                formula={changeRateFormula(inputs.before, inputs.after)}
               />
             </Stack>
           </Card>
