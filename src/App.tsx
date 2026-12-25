@@ -38,7 +38,7 @@ function toNumber(value: number | string): number | null {
 function FormulaText({ label, formula }: { label: string; formula: string | null }) {
   if (formula === null) return null;
   return (
-    <Text c="dimmed" size="sm" aria-label={label}>
+    <Text c="dimmed" size="sm" data-testid={label}>
       計算式: {formula}
     </Text>
   );

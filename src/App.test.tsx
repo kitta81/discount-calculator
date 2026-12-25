@@ -185,12 +185,12 @@ describe('計算式の表示', () => {
 
   it('各カードに現在の入力値を当てはめた計算式を表示する', () => {
     render(<App />);
-    expect(screen.getByLabelText('割引計算の計算式')).toHaveTextContent(
+    expect(screen.getByTestId('割引計算の計算式')).toHaveTextContent(
       '1,000円 × (1 − 20%) = 800円（税抜）、800円 × (1 + 10%) = 880円（税込）',
     );
-    expect(screen.getByLabelText('逆算の計算式')).toHaveTextContent('800円 ÷ (1 − 20%) = 1,000円');
-    expect(screen.getByLabelText('割合計算の計算式')).toHaveTextContent('30 ÷ 200 × 100 = 15%');
-    expect(screen.getByLabelText('増減率の計算式')).toHaveTextContent(
+    expect(screen.getByTestId('逆算の計算式')).toHaveTextContent('800円 ÷ (1 − 20%) = 1,000円');
+    expect(screen.getByTestId('割合計算の計算式')).toHaveTextContent('30 ÷ 200 × 100 = 15%');
+    expect(screen.getByTestId('増減率の計算式')).toHaveTextContent(
       '(120 − 100) ÷ 100 × 100 = +20%',
     );
   });
@@ -201,10 +201,10 @@ describe('計算式の表示', () => {
     const price = screen.getByLabelText('元価格');
     await user.clear(price);
     await user.type(price, '2000');
-    expect(screen.getByLabelText('割引計算の計算式')).toHaveTextContent(
+    expect(screen.getByTestId('割引計算の計算式')).toHaveTextContent(
       '2,000円 × (1 − 20%) = 1,600円（税抜）',
     );
     await user.clear(price);
-    expect(screen.queryByLabelText('割引計算の計算式')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('割引計算の計算式')).not.toBeInTheDocument();
   });
 });
