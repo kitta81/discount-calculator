@@ -48,6 +48,33 @@ export function taxIncludedPrice(price: number | null, taxRate: number | null): 
   return floorYen(price * (1 + taxRate / 100));
 }
 
+export interface TaxRateComparison {
+  /** 税率8%（軽減）の税込価格 */
+  taxIncluded8: number;
+  /** 税率10%の税込価格 */
+  taxIncluded10: number;
+  /** 税込価格の差額（10% − 8%） */
+  difference: number;
+}
+
+/**
+ * 割引後価格について、税率8%（軽減）と10%の税込価格を比較する。
+ * 現在の消費税率入力には依存しない。入力が不正なら null。
+ */
+export function taxRateComparison(
+  price: number | null,
+  discountRate: number | null,
+): TaxRateComparison | null {
+  const at8 = calcDiscount(price, discountRate, 8);
+  const at10 = calcDiscount(price, discountRate, 10);
+  if (!at8 || !at10) return null;
+  return {
+    taxIncluded8: at8.taxIncluded,
+    taxIncluded10: at10.taxIncluded,
+    difference: at10.taxIncluded - at8.taxIncluded,
+  };
+}
+
 /** 税込価格から税抜価格を逆算する。 */
 export function taxExcludedPrice(price: number | null, taxRate: number | null): number | null {
   if (!isValidAmount(price) || !isValidRate(taxRate)) return null;

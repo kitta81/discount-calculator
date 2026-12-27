@@ -26,6 +26,7 @@ import {
   percentOf,
   taxExcludedPrice,
   taxIncludedPrice,
+  taxRateComparison,
 } from './domain/logic';
 import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
 import { DEFAULT_INPUTS, MAX_HISTORY, type CalcInputs, type HistoryEntry } from './domain/types';
@@ -61,6 +62,7 @@ export default function App() {
   }
 
   const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate);
+  const taxComparison = taxRateComparison(inputs.price, inputs.discountRate);
   const change = changeRate(inputs.before, inputs.after);
   const historySummary = buildHistorySummary(inputs);
 
@@ -158,6 +160,18 @@ export default function App() {
                   {
                     label: '元価格の税込（割引なし）',
                     value: formatYen(taxIncludedPrice(inputs.price, inputs.taxRate)),
+                  },
+                  {
+                    label: '税率8%の税込価格',
+                    value: formatYen(taxComparison?.taxIncluded8 ?? null),
+                  },
+                  {
+                    label: '税率10%の税込価格',
+                    value: formatYen(taxComparison?.taxIncluded10 ?? null),
+                  },
+                  {
+                    label: '税率の差額（10%−8%）',
+                    value: formatYen(taxComparison?.difference ?? null),
                   },
                   {
                     label: '税込価格から見た税抜価格',
