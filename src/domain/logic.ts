@@ -1,4 +1,4 @@
-import type { CalcInputs } from './types';
+import type { CalcInputs, HistoryEntry } from './types';
 
 /**
  * 割引・割合の純粋な計算（spec.md「計算の仕様」参照）。
@@ -117,6 +117,21 @@ export function formatPercent(value: number | null): string {
 /** 結果行をコピー用の「ラベル: 値」複数行テキストにする。 */
 export function formatResultText(rows: { label: string; value: string }[]): string {
   return rows.map((row) => `${row.label}: ${row.value}`).join('\n');
+}
+
+function escapeCsvField(value: string): string {
+  return /[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+}
+
+/**
+ * 計算履歴をCSVテキストにする。ヘッダーは「追加日時,要約」で、
+ * 追加日時はISO文字列のまま出す。カンマ・引用符・改行を含む項目はエスケープする。
+ */
+export function formatHistoryCsv(entries: HistoryEntry[]): string {
+  const rows = entries.map(
+    (entry) => `${escapeCsvField(entry.createdAt)},${escapeCsvField(entry.summary)}`,
+  );
+  return ['追加日時,要約', ...rows].join('\n');
 }
 
 /**

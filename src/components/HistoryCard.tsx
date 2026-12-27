@@ -1,4 +1,6 @@
 import { Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { useMemo, useState } from 'react';
+import { formatHistoryCsv } from '../domain/logic';
 import type { HistoryEntry } from '../domain/types';
 
 interface HistoryCardProps {
@@ -9,8 +11,29 @@ interface HistoryCardProps {
   onClear: () => void;
 }
 
-/** 計算履歴の表示。新しい順に並び、追加とクリアができる。 */
+/** 計算履歴の表示。新しい順に並び、追加・クリア・CSVコピーができる。 */
 export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProps) {
+  const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const csvText = useMemo(() => formatHistoryCsv(entries), [entries]);
+  const [prevCsvText, setPrevCsvText] = useState(csvText);
+  if (csvText !== prevCsvText) {
+    setPrevCsvText(csvText);
+    setCopyState('idle');
+  }
+
+  async function copyCsv() {
+    if (!navigator.clipboard) {
+      setCopyState('failed');
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(csvText);
+      setCopyState('done');
+    } catch {
+      setCopyState('failed');
+    }
+  }
+
   return (
     <Card withBorder padding="lg">
       <Stack gap="md">
@@ -23,6 +46,13 @@ export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProp
           </Button>
           <Button variant="default" onClick={onClear} disabled={entries.length === 0}>
             履歴をクリア
+          </Button>
+          <Button variant="default" onClick={() => void copyCsv()} disabled={entries.length === 0}>
+            {copyState === 'done'
+              ? 'CSVをコピーしました'
+              : copyState === 'failed'
+                ? 'CSVをコピーできませんでした'
+                : '履歴をCSVコピー'}
           </Button>
         </Group>
         {entries.length === 0 ? (
