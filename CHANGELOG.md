@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.5.0...discount-calculator-v0.6.0) (2026-12-27)
+
+
+### 新機能
+
+* 税率8%と10%の比較表示を追加 ([#21](https://github.com/kitta81/discount-calculator/issues/21)) ([6befbc3](https://github.com/kitta81/discount-calculator/commit/6befbc383d42f4d75974dbec5b1ab0c8552d628c))
+* 計算履歴のCSVコピーボタンを追加 ([#23](https://github.com/kitta81/discount-calculator/issues/23)) ([567cfc0](https://github.com/kitta81/discount-calculator/commit/567cfc044b00c9bdd421dc08731a59ecaea1c065))
+
 ## [0.5.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.4.0...discount-calculator-v0.5.0) (2026-12-25)
 
 
