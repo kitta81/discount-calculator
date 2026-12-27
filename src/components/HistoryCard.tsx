@@ -1,5 +1,5 @@
 import { Button, Card, Group, Stack, Text, Title } from '@mantine/core';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { formatHistoryCsv } from '../domain/logic';
 import type { HistoryEntry } from '../domain/types';
 
@@ -14,7 +14,7 @@ interface HistoryCardProps {
 /** 計算履歴の表示。新しい順に並び、追加・クリア・CSVコピーができる。 */
 export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProps) {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
-  const csvText = formatHistoryCsv(entries);
+  const csvText = useMemo(() => formatHistoryCsv(entries), [entries]);
   const [prevCsvText, setPrevCsvText] = useState(csvText);
   if (csvText !== prevCsvText) {
     setPrevCsvText(csvText);
