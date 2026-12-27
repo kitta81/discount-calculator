@@ -53,6 +53,22 @@ describe('App', () => {
     expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('880円');
   });
 
+  it('税率8%と10%の比較を表示し、消費税率入力を変えても変わらない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const discount = screen.getByLabelText('割引計算の結果');
+    expect(discount).toHaveTextContent('税率8%の税込価格');
+    expect(discount).toHaveTextContent('864円');
+    expect(discount).toHaveTextContent('税率10%の税込価格');
+    expect(discount).toHaveTextContent('税率の差額（10%−8%）');
+    expect(discount).toHaveTextContent('16円');
+    const taxRate = screen.getByLabelText('消費税率');
+    await user.clear(taxRate);
+    await user.type(taxRate, '5');
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('864円');
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('16円');
+  });
+
   it('保存済みの入力を復元する', () => {
     localStorage.setItem(
       INPUTS_KEY,

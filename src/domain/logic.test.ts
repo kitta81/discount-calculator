@@ -14,6 +14,7 @@ import {
   percentOf,
   taxExcludedPrice,
   taxIncludedPrice,
+  taxRateComparison,
 } from './logic';
 import { DEFAULT_INPUTS } from './types';
 
@@ -183,5 +184,31 @@ describe('計算式の生成', () => {
     expect(changeRateFormula(100, 100)).toBe('(100 − 100) ÷ 100 × 100 = 0%');
     expect(changeRateFormula(0, 100)).toBeNull();
     expect(changeRateFormula(100, null)).toBeNull();
+  });
+});
+
+describe('taxRateComparison', () => {
+  it('割引後価格について税率8%と10%の税込価格と差額を計算する', () => {
+    expect(taxRateComparison(1000, 20)).toEqual({
+      taxIncluded8: 864,
+      taxIncluded10: 880,
+      difference: 16,
+    });
+  });
+
+  it('円未満は切り捨てる', () => {
+    // 割引後899円: 899*1.08=970.92→970、899*1.10=988.9→988、差額18円
+    expect(taxRateComparison(999, 10)).toEqual({
+      taxIncluded8: 970,
+      taxIncluded10: 988,
+      difference: 18,
+    });
+  });
+
+  it('未入力・不正な入力は null', () => {
+    expect(taxRateComparison(null, 20)).toBeNull();
+    expect(taxRateComparison(1000, null)).toBeNull();
+    expect(taxRateComparison(-1, 20)).toBeNull();
+    expect(taxRateComparison(1000, 101)).toBeNull();
   });
 });
