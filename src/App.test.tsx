@@ -191,12 +191,8 @@ describe('計算履歴', () => {
     const button = screen.getByRole('button', { name: '履歴をCSVコピー' });
     expect(button).toBeEnabled();
     await user.click(button);
-    expect(writeText).toHaveBeenCalledWith(
-      expect.stringContaining('追加日時,要約\n'),
-    );
-    expect(writeText.mock.calls[0][0]).toContain(
-      '元価格1,000円・20%引き・税10% → 税込880円',
-    );
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('追加日時,要約\n'));
+    expect(writeText.mock.calls[0][0]).toContain('元価格1,000円・20%引き・税10% → 税込880円');
     expect(await screen.findByText('CSVをコピーしました')).toBeInTheDocument();
   });
 
@@ -204,6 +200,15 @@ describe('計算履歴', () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
+    await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
+    expect(await screen.findByText('CSVをコピーできませんでした')).toBeInTheDocument();
+  });
+
+  it('履歴のCSVコピーでclipboard自体がない環境では失敗表示になる', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
     render(<App />);
     await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
     await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
