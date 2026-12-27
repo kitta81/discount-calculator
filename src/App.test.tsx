@@ -181,6 +181,35 @@ describe('計算履歴', () => {
     expect(screen.getByText('履歴はまだありません。')).toBeInTheDocument();
   });
 
+  it('履歴をCSVコピーでき、履歴が空のときはボタンが無効', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    expect(screen.getByRole('button', { name: '履歴をCSVコピー' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
+    const button = screen.getByRole('button', { name: '履歴をCSVコピー' });
+    expect(button).toBeEnabled();
+    await user.click(button);
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining('追加日時,要約\n'),
+    );
+    expect(writeText.mock.calls[0][0]).toContain(
+      '元価格1,000円・20%引き・税10% → 税込880円',
+    );
+    expect(await screen.findByText('CSVをコピーしました')).toBeInTheDocument();
+  });
+
+  it('履歴のCSVコピーでクリップボードが使えない場合は失敗表示になる', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
+    await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
+    expect(await screen.findByText('CSVをコピーできませんでした')).toBeInTheDocument();
+  });
+
   it('保存済みの履歴を復元する', () => {
     localStorage.setItem(
       HISTORY_KEY,

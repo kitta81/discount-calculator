@@ -8,6 +8,7 @@ import {
   calcDiscount,
   changeRate,
   formatPercent,
+  formatHistoryCsv,
   formatResultText,
   formatYen,
   originalPrice,
@@ -210,5 +211,30 @@ describe('taxRateComparison', () => {
     expect(taxRateComparison(1000, null)).toBeNull();
     expect(taxRateComparison(-1, 20)).toBeNull();
     expect(taxRateComparison(1000, 101)).toBeNull();
+  });
+});
+
+describe('formatHistoryCsv', () => {
+  it('ヘッダー付きで追加日時と要約をCSVにする', () => {
+    expect(
+      formatHistoryCsv([
+        { id: '2', createdAt: '2026-12-28T00:00:00.000Z', summary: '新しい計算' },
+        { id: '1', createdAt: '2026-12-27T00:00:00.000Z', summary: '古い計算' },
+      ]),
+    ).toBe(
+      '追加日時,要約\n2026-12-28T00:00:00.000Z,新しい計算\n2026-12-27T00:00:00.000Z,古い計算',
+    );
+  });
+
+  it('カンマ・二重引用符・改行を含む要約をエスケープする', () => {
+    expect(
+      formatHistoryCsv([
+        { id: '1', createdAt: '2026-12-28T00:00:00.000Z', summary: 'a,b"c\nd' },
+      ]),
+    ).toBe('追加日時,要約\n2026-12-28T00:00:00.000Z,"a,b""c\nd"');
+  });
+
+  it('履歴が空ならヘッダーのみ', () => {
+    expect(formatHistoryCsv([])).toBe('追加日時,要約');
   });
 });
