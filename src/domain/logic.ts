@@ -1,13 +1,14 @@
-import type { CalcInputs, HistoryEntry } from './types';
+import type { CalcInputs, HistoryEntry, RoundingMode } from './types';
 
 /**
  * 割引・割合の純粋な計算（spec.md「計算の仕様」参照）。
- * 金額の結果は円未満を切り捨てる。入力が不正（負数・未入力・ゼロ除算等）なら null。
+ * 金額の端数処理は既定で円未満切り捨て、四捨五入への切り替えもできる
+ * （元価格の逆算のみ常時四捨五入）。入力が不正（負数・未入力・ゼロ除算等）なら null。
  */
 
-/** 浮動小数点誤差（例: 1100 / 1.1 = 999.999…）で1円ずれないよう微小量を足して切り捨てる。 */
-function floorYen(value: number): number {
-  return Math.floor(value + 1e-9);
+/** 浮動小数点誤差（例: 1100 / 1.1 = 999.999…）で1円ずれないよう微小量を足して端数処理する。 */
+function roundYen(value: number, mode: RoundingMode): number {
+  return mode === 'round' ? Math.round(value + 1e-9) : Math.floor(value + 1e-9);
 }
 
 function isValidAmount(value: number | null): value is number {
@@ -30,10 +31,11 @@ export function calcDiscount(
   price: number | null,
   discountRate: number | null,
   taxRate: number | null,
+  roundingMode: RoundingMode = 'floor',
 ): DiscountResult | null {
   if (!isValidAmount(price) || !isValidRate(discountRate) || !isValidRate(taxRate)) return null;
-  const afterDiscount = floorYen(price * (1 - discountRate / 100));
-  const taxIncluded = floorYen(afterDiscount * (1 + taxRate / 100));
+  const afterDiscount = roundYen(price * (1 - discountRate / 100), roundingMode);
+  const taxIncluded = roundYen(afterDiscount * (1 + taxRate / 100), roundingMode);
   return {
     discountAmount: price - afterDiscount,
     afterDiscount,
@@ -43,9 +45,13 @@ export function calcDiscount(
 }
 
 /** 税抜価格から税込価格を求める。 */
-export function taxIncludedPrice(price: number | null, taxRate: number | null): number | null {
+export function taxIncludedPrice(
+  price: number | null,
+  taxRate: number | null,
+  roundingMode: RoundingMode = 'floor',
+): number | null {
   if (!isValidAmount(price) || !isValidRate(taxRate)) return null;
-  return floorYen(price * (1 + taxRate / 100));
+  return roundYen(price * (1 + taxRate / 100), roundingMode);
 }
 
 export interface TaxRateComparison {
@@ -64,9 +70,10 @@ export interface TaxRateComparison {
 export function taxRateComparison(
   price: number | null,
   discountRate: number | null,
+  roundingMode: RoundingMode = 'floor',
 ): TaxRateComparison | null {
-  const at8 = calcDiscount(price, discountRate, 8);
-  const at10 = calcDiscount(price, discountRate, 10);
+  const at8 = calcDiscount(price, discountRate, 8, roundingMode);
+  const at10 = calcDiscount(price, discountRate, 10, roundingMode);
   if (!at8 || !at10) return null;
   return {
     taxIncluded8: at8.taxIncluded,
@@ -76,9 +83,13 @@ export function taxRateComparison(
 }
 
 /** 税込価格から税抜価格を逆算する。 */
-export function taxExcludedPrice(price: number | null, taxRate: number | null): number | null {
+export function taxExcludedPrice(
+  price: number | null,
+  taxRate: number | null,
+  roundingMode: RoundingMode = 'floor',
+): number | null {
   if (!isValidAmount(price) || !isValidRate(taxRate)) return null;
-  return floorYen(price / (1 + taxRate / 100));
+  return roundYen(price / (1 + taxRate / 100), roundingMode);
 }
 
 /** 割引後の価格と割引率から元価格を逆算する。割引率100%では逆算できない。 */
@@ -138,9 +149,12 @@ export function formatHistoryCsv(entries: HistoryEntry[]): string {
  * 現在の入力から履歴用の要約文を作る。
  * 計算できるカードだけを含め、1つも計算できなければ null。
  */
-export function buildHistorySummary(inputs: CalcInputs): string | null {
+export function buildHistorySummary(
+  inputs: CalcInputs,
+  roundingMode: RoundingMode = 'floor',
+): string | null {
   const parts: string[] = [];
-  const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate);
+  const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate, roundingMode);
   if (discount) {
     parts.push(
       `元価格${formatYen(inputs.price)}・${formatPercent(inputs.discountRate)}引き・税${formatPercent(inputs.taxRate)} → 税込${formatYen(discount.taxIncluded)}`,
@@ -170,8 +184,9 @@ export function discountFormula(
   price: number | null,
   discountRate: number | null,
   taxRate: number | null,
+  roundingMode: RoundingMode = 'floor',
 ): string | null {
-  const result = calcDiscount(price, discountRate, taxRate);
+  const result = calcDiscount(price, discountRate, taxRate, roundingMode);
   if (!result) return null;
   return `${formatYen(price)} × (1 − ${formatPercent(discountRate)}) = ${formatYen(result.afterDiscount)}（税抜）、${formatYen(result.afterDiscount)} × (1 + ${formatPercent(taxRate)}) = ${formatYen(result.taxIncluded)}（税込）`;
 }
