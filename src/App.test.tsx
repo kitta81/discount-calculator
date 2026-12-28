@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -42,7 +42,7 @@ describe('App', () => {
     const price = screen.getByLabelText('元価格');
     await user.clear(price);
     await user.type(price, '10000');
-    const amount = screen.getByText('2,000円');
+    const amount = within(screen.getByLabelText('割引計算の結果')).getByText('2,000円');
     expect(amount).toBeInTheDocument();
     expect(amount).toHaveStyle({ fontWeight: '700' });
   });
