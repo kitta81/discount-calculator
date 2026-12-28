@@ -36,6 +36,17 @@ describe('App', () => {
     expect(saved.inputs.price).toBe(2000);
   });
 
+  it('割引前後の差額（割引額）を3桁区切りで強調表示する', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '10000');
+    const amount = screen.getByText('2,000円');
+    expect(amount).toBeInTheDocument();
+    expect(amount).toHaveStyle({ fontWeight: '700' });
+  });
+
   it('入力を空にすると結果は — になる', async () => {
     const user = userEvent.setup();
     render(<App />);
