@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.6.0...discount-calculator-v0.7.0) (2026-12-28)
+
+
+### 新機能
+
+* 端数処理（切り捨て／四捨五入）を切り替えられるようにする ([#25](https://github.com/kitta81/discount-calculator/issues/25)) ([50394f1](https://github.com/kitta81/discount-calculator/commit/50394f199610f30d8e61a8c40abbed1f29ab1d4f))
+
 ## [0.6.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.5.0...discount-calculator-v0.6.0) (2026-12-27)
 
 
