@@ -169,7 +169,11 @@ export default function App() {
               <ResultCard
                 label="割引計算の結果"
                 rows={[
-                  { label: '割引額', value: formatYen(discount?.discountAmount ?? null) },
+                  {
+                    label: '割引額',
+                    value: formatYen(discount?.discountAmount ?? null),
+                    emphasized: true,
+                  },
                   {
                     label: '割引後の価格（税抜）',
                     value: formatYen(discount?.afterDiscount ?? null),
