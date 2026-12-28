@@ -234,3 +234,46 @@ describe('formatHistoryCsv', () => {
     expect(formatHistoryCsv([])).toBe('追加日時,要約');
   });
 });
+
+describe('端数処理の切り替え（四捨五入）', () => {
+  it('calcDiscount は四捨五入で割引後価格と税込価格を求める', () => {
+    expect(calcDiscount(999, 10, 8, 'round')).toEqual({
+      discountAmount: 100,
+      afterDiscount: 899,
+      taxAmount: 72,
+      taxIncluded: 971,
+    });
+    expect(calcDiscount(995, 10, 10, 'round')).toEqual({
+      discountAmount: 99,
+      afterDiscount: 896,
+      taxAmount: 90,
+      taxIncluded: 986,
+    });
+    // 既定（切り捨て）は従来どおり
+    expect(calcDiscount(999, 10, 8)?.taxIncluded).toBe(970);
+    expect(calcDiscount(999, 10, 8, 'floor')?.taxIncluded).toBe(970);
+  });
+
+  it('税込・税抜変換と税率比較も四捨五入に追随する', () => {
+    expect(taxIncludedPrice(999, 8, 'round')).toBe(1079);
+    expect(taxIncludedPrice(999, 8)).toBe(1078);
+    expect(taxExcludedPrice(1050, 10, 'round')).toBe(955);
+    expect(taxExcludedPrice(1050, 10)).toBe(954);
+    expect(taxRateComparison(999, 10, 'round')).toEqual({
+      taxIncluded8: 971,
+      taxIncluded10: 989,
+      difference: 18,
+    });
+  });
+
+  it('計算式と履歴要約も四捨五入に追随する', () => {
+    expect(discountFormula(999, 10, 8, 'round')).toBe(
+      '999円 × (1 − 10%) = 899円（税抜）、899円 × (1 + 8%) = 971円（税込）',
+    );
+    expect(
+      buildHistorySummary({ ...DEFAULT_INPUTS, price: 999, discountRate: 10, taxRate: 8 }, 'round'),
+    ).toBe(
+      '元価格999円・10%引き・税8% → 税込971円 / 割引後800円・20%引き → 元価格1,000円 / 30は200の15% / 100→120は+20%',
+    );
+  });
+});

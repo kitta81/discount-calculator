@@ -29,7 +29,13 @@ import {
   taxRateComparison,
 } from './domain/logic';
 import { loadHistory, loadInputs, saveHistory, saveInputs } from './domain/storage';
-import { DEFAULT_INPUTS, MAX_HISTORY, type CalcInputs, type HistoryEntry } from './domain/types';
+import {
+  DEFAULT_INPUTS,
+  MAX_HISTORY,
+  type CalcInputs,
+  type HistoryEntry,
+  type RoundingMode,
+} from './domain/types';
 
 function toNumber(value: number | string): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -48,6 +54,7 @@ function FormulaText({ label, formula }: { label: string; formula: string | null
 export default function App() {
   const [inputs, setInputs] = useState<CalcInputs>(() => loadInputs());
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());
+  const [roundingMode, setRoundingMode] = useState<RoundingMode>('floor');
 
   useEffect(() => {
     saveInputs(inputs);
@@ -61,10 +68,10 @@ export default function App() {
     return (value: number | string) => setInputs((prev) => ({ ...prev, [key]: toNumber(value) }));
   }
 
-  const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate);
-  const taxComparison = taxRateComparison(inputs.price, inputs.discountRate);
+  const discount = calcDiscount(inputs.price, inputs.discountRate, inputs.taxRate, roundingMode);
+  const taxComparison = taxRateComparison(inputs.price, inputs.discountRate, roundingMode);
   const change = changeRate(inputs.before, inputs.after);
-  const historySummary = buildHistorySummary(inputs);
+  const historySummary = buildHistorySummary(inputs, roundingMode);
 
   function addHistory() {
     if (historySummary === null) return;
@@ -89,7 +96,8 @@ export default function App() {
             <Title order={1}>割引・割合計算ツール</Title>
             <Text c="dimmed">
               割引後の価格・税込価格・元価格の逆算・割合を、入力するたびに即計算します。入力はブラウザの
-              localStorage に保存され、再訪時に復元されます。金額の円未満は切り捨てです。
+              localStorage に保存され、再訪時に復元されます。金額の円未満は
+              {roundingMode === 'round' ? '四捨五入' : '切り捨て'}です。
             </Text>
           </div>
 
@@ -98,6 +106,21 @@ export default function App() {
               <Title order={2} size="h4">
                 割引と税込価格
               </Title>
+              <Group>
+                <Text size="sm">端数処理</Text>
+                <Button
+                  variant={roundingMode === 'floor' ? 'filled' : 'default'}
+                  onClick={() => setRoundingMode('floor')}
+                >
+                  切り捨て
+                </Button>
+                <Button
+                  variant={roundingMode === 'round' ? 'filled' : 'default'}
+                  onClick={() => setRoundingMode('round')}
+                >
+                  四捨五入
+                </Button>
+              </Group>
               <Group grow>
                 <NumberInput
                   label="元価格（円・税抜）"
@@ -159,7 +182,7 @@ export default function App() {
                   },
                   {
                     label: '元価格の税込（割引なし）',
-                    value: formatYen(taxIncludedPrice(inputs.price, inputs.taxRate)),
+                    value: formatYen(taxIncludedPrice(inputs.price, inputs.taxRate, roundingMode)),
                   },
                   {
                     label: '税率8%の税込価格',
@@ -176,14 +199,19 @@ export default function App() {
                   {
                     label: '税込価格から見た税抜価格',
                     value: formatYen(
-                      taxExcludedPrice(discount?.taxIncluded ?? null, inputs.taxRate),
+                      taxExcludedPrice(discount?.taxIncluded ?? null, inputs.taxRate, roundingMode),
                     ),
                   },
                 ]}
               />
               <FormulaText
                 label="割引計算の計算式"
-                formula={discountFormula(inputs.price, inputs.discountRate, inputs.taxRate)}
+                formula={discountFormula(
+                  inputs.price,
+                  inputs.discountRate,
+                  inputs.taxRate,
+                  roundingMode,
+                )}
               />
             </Stack>
           </Card>
@@ -310,7 +338,13 @@ export default function App() {
             onClear={() => setHistory([])}
           />
 
-          <Button variant="default" onClick={() => setInputs({ ...DEFAULT_INPUTS })}>
+          <Button
+            variant="default"
+            onClick={() => {
+              setInputs({ ...DEFAULT_INPUTS });
+              setRoundingMode('floor');
+            }}
+          >
             初期値に戻す
           </Button>
         </Stack>

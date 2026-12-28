@@ -1,3 +1,6 @@
+/** 金額の端数処理。floor は円未満切り捨て、round は四捨五入。 */
+export type RoundingMode = 'floor' | 'round';
+
 /** 計算入力。金額は円、率はパーセント（例: 10 は 10%）。null は未入力。 */
 export interface CalcInputs {
   price: number | null;

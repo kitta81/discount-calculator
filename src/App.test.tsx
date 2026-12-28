@@ -258,3 +258,37 @@ describe('計算式の表示', () => {
     expect(screen.queryByTestId('割引計算の計算式')).not.toBeInTheDocument();
   });
 });
+
+describe('端数処理の切り替え', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('初期は切り捨てで、四捨五入に切り替えると金額が変わり、戻せる', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const price = screen.getByLabelText('元価格');
+    await user.clear(price);
+    await user.type(price, '999');
+    // 999円・20%引き・税10%: 割引後799円、税込878.9円→切り捨て878円
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('878円');
+    expect(screen.getByText(/金額の円未満は切り捨てです/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '四捨五入' }));
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('879円');
+    expect(screen.getByText(/金額の円未満は四捨五入です/)).toBeInTheDocument();
+    // 元価格の逆算は切り替えの影響を受けない
+    expect(screen.getByLabelText('逆算の結果')).toHaveTextContent('1,000円');
+    await user.click(screen.getByRole('button', { name: '切り捨て' }));
+    expect(screen.getByLabelText('割引計算の結果')).toHaveTextContent('878円');
+  });
+
+  it('初期値に戻すと端数処理も切り捨てに戻る', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: '四捨五入' }));
+    expect(screen.getByText(/金額の円未満は四捨五入です/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '初期値に戻す' }));
+    expect(screen.getByText(/金額の円未満は切り捨てです/)).toBeInTheDocument();
+    expect(screen.getByLabelText('元価格')).toHaveValue('1000');
+  });
+});
