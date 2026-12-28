@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.7.0...discount-calculator-v0.8.0) (2026-12-28)
+
+
+### 新機能
+
+* 割引前後の差額（割引額）を強調表示する ([#28](https://github.com/kitta81/discount-calculator/issues/28)) ([a527886](https://github.com/kitta81/discount-calculator/commit/a52788640261f2db6b55d923d92d0c5a1d330000))
+
 ## [0.7.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.6.0...discount-calculator-v0.7.0) (2026-12-28)
 
 
