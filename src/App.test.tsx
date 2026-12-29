@@ -184,6 +184,7 @@ describe('計算履歴', () => {
     await user.click(screen.getByRole('button', { name: '現在の計算を履歴に追加' }));
     const list = screen.getByLabelText('計算履歴の一覧');
     expect(list).toHaveTextContent('元価格1,000円・20%引き・税10% → 税込880円');
+    expect(screen.getByText('平均割引率: 20.0%（2件）')).toBeInTheDocument();
     const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '{}') as {
       entries: { summary: string }[];
     };

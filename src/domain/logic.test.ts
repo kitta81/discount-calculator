@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  averageDiscountRate,
   buildHistorySummary,
   changeRateFormula,
   discountFormula,
@@ -155,6 +156,26 @@ describe('buildHistorySummary', () => {
         after: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe('averageDiscountRate', () => {
+  const entry = (summary: string) => ({ id: summary, createdAt: '2026-12-30T00:00:00.000Z', summary });
+  it('履歴要約中の「%引き」を全件集めて平均と件数を返す', () => {
+    expect(
+      averageDiscountRate([
+        entry('元価格1,000円・20%引き・税10% → 税込880円 / 割引後800円・20%引き → 元価格1,000円'),
+        entry('元価格500円・10%引き・税8% → 税込486円'),
+      ]),
+    ).toEqual({ average: 16.7, count: 3 });
+    expect(averageDiscountRate([entry('12.5%引き'), entry('7.5%引き')])).toEqual({
+      average: 10,
+      count: 2,
+    });
+  });
+  it('割引率を含む履歴がなければ null（税率や割合は数えない）', () => {
+    expect(averageDiscountRate([])).toBeNull();
+    expect(averageDiscountRate([entry('30は200の15% / 税10%')])).toBeNull();
   });
 });
 
