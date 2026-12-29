@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.8.0...discount-calculator-v0.9.0) (2026-12-29)
+
+
+### 新機能
+
+* 計算履歴の平均割引率を表示する ([#31](https://github.com/kitta81/discount-calculator/issues/31)) ([9d3a0c8](https://github.com/kitta81/discount-calculator/commit/9d3a0c8a90f4dc9b1d33d2afbc0f51bed6e933c8))
+
 ## [0.8.0](https://github.com/kitta81/discount-calculator/compare/discount-calculator-v0.7.0...discount-calculator-v0.8.0) (2026-12-28)
 
 
