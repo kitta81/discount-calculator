@@ -145,6 +145,27 @@ export function formatHistoryCsv(entries: HistoryEntry[]): string {
   return ['追加日時,要約', ...rows].join('\n');
 }
 
+export interface AverageDiscountRate {
+  /** 平均割引率（%、小数第1位に四捨五入） */
+  average: number;
+  /** 集計した割引率の件数 */
+  count: number;
+}
+
+/**
+ * 履歴要約中の「○%引き」（割引計算・元価格の逆算の両方）を全件集め、
+ * 平均割引率と件数を返す。割引率を含む履歴がなければ null。
+ * 保存形式を変えず既存履歴にも適用できるよう、要約文から集計する。
+ */
+export function averageDiscountRate(entries: HistoryEntry[]): AverageDiscountRate | null {
+  const rates = entries.flatMap((entry) =>
+    [...entry.summary.matchAll(/(\d+(?:\.\d+)?)%引き/g)].map((match) => Number(match[1])),
+  );
+  if (rates.length === 0) return null;
+  const total = rates.reduce((sum, rate) => sum + rate, 0);
+  return { average: Math.round((total / rates.length) * 10) / 10, count: rates.length };
+}
+
 /**
  * 現在の入力から履歴用の要約文を作る。
  * 計算できるカードだけを含め、1つも計算できなければ null。

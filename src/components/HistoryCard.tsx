@@ -1,6 +1,6 @@
 import { Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { useMemo, useState } from 'react';
-import { formatHistoryCsv } from '../domain/logic';
+import { averageDiscountRate, formatHistoryCsv } from '../domain/logic';
 import type { HistoryEntry } from '../domain/types';
 
 interface HistoryCardProps {
@@ -15,6 +15,7 @@ interface HistoryCardProps {
 export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProps) {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
   const csvText = useMemo(() => formatHistoryCsv(entries), [entries]);
+  const averageRate = useMemo(() => averageDiscountRate(entries), [entries]);
   const [prevCsvText, setPrevCsvText] = useState(csvText);
   if (csvText !== prevCsvText) {
     setPrevCsvText(csvText);
@@ -55,6 +56,11 @@ export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProp
                 : '履歴をCSVコピー'}
           </Button>
         </Group>
+        {averageRate !== null && (
+          <Text size="sm">
+            平均割引率: {averageRate.average.toFixed(1)}%（{averageRate.count}件）
+          </Text>
+        )}
         {entries.length === 0 ? (
           <Text c="dimmed" size="sm">
             履歴はまだありません。
