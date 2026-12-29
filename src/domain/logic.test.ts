@@ -160,7 +160,11 @@ describe('buildHistorySummary', () => {
 });
 
 describe('averageDiscountRate', () => {
-  const entry = (summary: string) => ({ id: summary, createdAt: '2026-12-30T00:00:00.000Z', summary });
+  const entry = (summary: string) => ({
+    id: summary,
+    createdAt: '2026-12-30T00:00:00.000Z',
+    summary,
+  });
   it('履歴要約中の「%引き」を全件集めて平均と件数を返す', () => {
     expect(
       averageDiscountRate([
