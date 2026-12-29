@@ -15,7 +15,7 @@ interface HistoryCardProps {
 export function HistoryCard({ entries, canAdd, onAdd, onClear }: HistoryCardProps) {
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle');
   const csvText = useMemo(() => formatHistoryCsv(entries), [entries]);
-  const averageRate = averageDiscountRate(entries);
+  const averageRate = useMemo(() => averageDiscountRate(entries), [entries]);
   const [prevCsvText, setPrevCsvText] = useState(csvText);
   if (csvText !== prevCsvText) {
     setPrevCsvText(csvText);
